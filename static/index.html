@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartResume AI – Resume Analyzer Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#landing" class="brand" data-nav="landing">
+        <span class="brand-icon">SR</span>
+        <span class="brand-text">SmartResume <strong>AI</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="landing">Home</button>
+        <button class="nav-btn" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="ats">ATS Checker</button>
+        <button class="nav-btn" data-view="job-match">Job Match</button>
+        <button class="nav-btn" data-view="improvements">Improvements</button>
+        <button class="nav-btn" data-view="chat">AI Chat</button>
+        <button class="nav-btn" data-view="history">History</button>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="aiStatusBadge" class="status-pill status-warn" title="AI Engine Status">
+          Checking AI...
+        </span>
+        <button id="openSettingsBtn" class="btn btn-outline btn-sm">API Settings</button>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== LANDING PAGE VIEW ==================== -->
+    <section id="view-landing" class="view active">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="hero-badge">AI-Powered Career &amp; ATS Intelligence</div>
+            <h1>Optimize Your Resume with <span class="text-blue">SmartResume AI</span></h1>
+            <p class="hero-sub">
+              Upload your PDF or DOCX resume to get instant AI skill evaluation, estimated ATS
+              compatibility scoring, job description matching, bullet point rewrites, and
+              interactive career coaching — without fabricating experience.
+            </p>
+            <div class="hero-cta">
+              <button class="btn btn-primary btn-lg" id="heroUploadTrigger">Upload Resume</button>
+              <button class="btn btn-outline btn-lg" data-view-jump="history">View Saved Resumes</button>
+            </div>
+            <div class="hero-trust">
+              <span>✓ PDF &amp; DOCX Parsing</span>
+              <span>✓ Estimated ATS Score (0–100)</span>
+              <span>✓ Gemini AI + Job Matching</span>
+            </div>
+          </div>
+
+          <div class="hero-upload-card card">
+            <div id="dropZone" class="drop-zone">
+              <div class="drop-icon">📄</div>
+              <h3>Drop your resume here</h3>
+              <p>Supports <strong>PDF</strong> and <strong>DOCX</strong> up to 10 MB</p>
+              <input type="file" id="resumeFileInput" accept=".pdf,.docx" hidden />
+              <button type="button" id="browseFileBtn" class="btn btn-primary">Choose File</button>
+              <div id="uploadProgress" class="upload-progress hidden">
+                <div class="spinner"></div>
+                <span>Parsing document &amp; running AI analysis...</span>
+              </div>
+              <div id="uploadError" class="alert alert-error hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="features-section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Everything You Need to Land More Interviews</h2>
+            <p>Built with structured document parsing, transparent ATS heuristics, and Google Gemini AI.</p>
+          </div>
+          <div class="features-grid">
+            <div class="card feature-card">
+              <div class="feature-icon">🎯</div>
+              <h3>Estimated ATS Checker</h3>
+              <p>Evaluates section completeness, formatting, action verbs, and keyword coverage out of 100 — clearly distinguished from employer-specific ATS scores.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="feature-icon">🧠</div>
+              <h3>AI Skills &amp; Section Review</h3>
+              <p>Extracts technical and soft skills, evaluates education, projects, and experience, and highlights strengths and gaps.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="feature-icon">💼</div>
+              <h3>Job Description Matching</h3>
+              <p>Paste any job description to calculate a match percentage, uncover missing keywords, and get tailored recommendations.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="feature-icon">✨</div>
+              <h3>Truthful Bullet Rewrites</h3>
+              <p>Strengthens phrasing and project descriptions using your real accomplishments, with metric placeholders instead of invented numbers.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="feature-icon">💬</div>
+              <h3>Interactive AI Chat</h3>
+              <p>Ask follow-up questions about your resume, career direction, and ATS optimization in a persistent chat assistant.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="feature-icon">📥</div>
+              <h3>Downloadable Reports</h3>
+              <p>Export a complete structured analysis report in Markdown or HTML format for offline review and iteration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE CONTEXT BAR ==================== -->
+    <div id="workspaceBar" class="workspace-bar hidden">
+      <div class="container workspace-bar-inner">
+        <div class="active-resume-info">
+          <span class="pill pill-blue" id="wsFileType">PDF</span>
+          <div>
+            <strong id="wsCandidateName">Candidate</strong>
+            <span class="muted" id="wsFileMeta">resume.pdf • 0 words</span>
+          </div>
+          <span class="pill" id="wsModeBadge">Mode</span>
+        </div>
+        <div class="workspace-actions">
+          <button class="btn btn-outline btn-sm" id="reanalyzeBtn">Re-analyze</button>
+          <button class="btn btn-outline btn-sm" id="downloadMdBtn">Export .MD</button>
+          <button class="btn btn-primary btn-sm" id="downloadHtmlBtn">Export Report</button>
+          <button class="btn btn-outline btn-sm" id="newUploadBtn">+ New Upload</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State Banner if visiting workspace before uploading -->
+    <div id="noResumeNotice" class="container hidden">
+      <div class="card empty-state">
+        <h3>No Resume Selected Yet</h3>
+        <p>Upload a PDF or DOCX resume to unlock the Analysis Dashboard, ATS Checker, Job Matching, and AI Chat.</p>
+        <button class="btn btn-primary" data-view-jump="landing">Upload a Resume</button>
+      </div>
+    </div>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="view">
+      <div class="container workspace-container">
+        <div class="kpi-grid">
+          <div class="card kpi-card ats-gauge-card">
+            <div class="card-title-row">
+              <h3>Estimated ATS Score</h3>
+              <span class="pill pill-blue" id="dashAtsLabel">—</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="radial-gauge" viewBox="0 0 120 120">
+                <circle class="gauge-bg" cx="60" cy="60" r="50" />
+                <circle class="gauge-fill" id="dashAtsCircle" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-value" id="dashAtsScore">0</span>
+                <span class="gauge-max">/100</span>
+              </div>
+            </div>
+            <p class="disclaimer-note" id="dashAtsDisclaimer">
+              Estimated ATS compatibility score — not an official employer ATS score.
+            </p>
+          </div>
+
+          <div class="card kpi-card">
+            <h3>Technical Skills</h3>
+            <div class="big-stat" id="statTechCount">0</div>
+            <p class="muted">Recognized tools, languages &amp; frameworks</p>
+          </div>
+
+          <div class="card kpi-card">
+            <h3>Soft Skills</h3>
+            <div class="big-stat" id="statSoftCount">0</div>
+            <p class="muted">Leadership, communication &amp; collaboration signals</p>
+          </div>
+
+          <div class="card kpi-card">
+            <h3>Impact Signals</h3>
+            <div class="big-stat" id="statMetricsCount">0</div>
+            <p class="muted">Quantifiable metrics &amp; <span id="statVerbsCount">0</span> action verbs</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>AI Candidate Summary</h3>
+            <p id="dashSummary" class="body-text">Upload a resume to see the AI evaluation.</p>
+            <div class="eval-grid" id="dashEvaluations"></div>
+          </div>
+
+          <div class="card">
+            <h3>Skills Breakdown</h3>
+            <div class="skill-group">
+              <h4>Technical Skills</h4>
+              <div id="dashTechSkills" class="pill-list"></div>
+            </div>
+            <div class="skill-group">
+              <h4>Soft Skills</h4>
+              <div id="dashSoftSkills" class="pill-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Key Strengths</h3>
+            <ul id="dashStrengths" class="styled-list list-success"></ul>
+          </div>
+          <div class="card">
+            <h3>Weaknesses &amp; Gaps</h3>
+            <ul id="dashWeaknesses" class="styled-list list-warn"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Extracted Resume Information</h3>
+            <span class="muted" id="extractedContactMeta"></span>
+          </div>
+          <pre id="extractedTextPreview" class="resume-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ATS CHECKER VIEW ==================== -->
+    <section id="view-ats" class="view">
+      <div class="container workspace-container">
+        <div class="card alert-info-banner">
+          <strong>Estimated ATS Compatibility Notice:</strong>
+          <span id="atsFullDisclaimer">
+            This score estimates general ATS readiness (formatting, section completeness, action verbs, and keyword coverage). Actual employer ATS scores vary by platform and job rubric.
+          </span>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Score Breakdown (100 Points)</h3>
+            <div id="atsBreakdownList" class="breakdown-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Formatting &amp; Structure Checks</h3>
+            <div id="atsFormattingChecks" class="checks-list"></div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Sections Detected vs. Missing</h3>
+            <div class="skill-group">
+              <h4>Present Sections</h4>
+              <div id="atsPresentSections" class="pill-list"></div>
+            </div>
+            <div class="skill-group">
+              <h4>Missing Core Sections</h4>
+              <div id="atsMissingSections" class="pill-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Suggested Keywords</h3>
+            <p class="muted">Consider adding these relevant terms only if they reflect your actual experience:</p>
+            <div id="atsSuggestedKeywords" class="pill-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== JOB MATCH VIEW ==================== -->
+    <section id="view-job-match" class="view">
+      <div class="container workspace-container">
+        <div class="two-col-grid job-match-layout">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Paste Target Job Description</h3>
+              <button type="button" id="loadSampleJdBtn" class="btn btn-outline btn-sm">Load Sample JD</button>
+            </div>
+            <form id="jobMatchForm" class="form-stack">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="jdTitle">Job Title (optional)</label>
+                  <input type="text" id="jdTitle" placeholder="e.g., Backend Software Engineer" />
+                </div>
+                <div class="form-group">
+                  <label for="jdCompany">Company (optional)</label>
+                  <input type="text" id="jdCompany" placeholder="e.g., Acme Cloud" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="jdText">Job Description *</label>
+                <textarea id="jdText" rows="10" placeholder="Paste the full job description here (minimum 30 characters)..." required></textarea>
+              </div>
+              <button type="submit" id="runJobMatchBtn" class="btn btn-primary">Compare Resume to Job</button>
+              <div id="jobMatchError" class="alert alert-error hidden"></div>
+            </form>
+          </div>
+
+          <div class="card" id="jobMatchResultCard">
+            <h3>Job Match Analysis</h3>
+            <div id="jobMatchEmpty" class="muted">
+              Submit a job description on the left to calculate your match percentage and missing keywords.
+            </div>
+            <div id="jobMatchResults" class="hidden">
+              <div class="match-score-header">
+                <div class="gauge-wrap small">
+                  <svg class="radial-gauge" viewBox="0 0 120 120">
+                    <circle class="gauge-bg" cx="60" cy="60" r="50" />
+                    <circle class="gauge-fill" id="jdMatchCircle" cx="60" cy="60" r="50" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-value" id="jdMatchScore">0</span>
+                    <span class="gauge-max">%</span>
+                  </div>
+                </div>
+                <div>
+                  <h4 id="jdRoleHeading">Target Role</h4>
+                  <p id="jdAlignmentSummary" class="body-text"></p>
+                </div>
+              </div>
+
+              <div class="skill-group">
+                <h4>Matched Skills &amp; Keywords</h4>
+                <div id="jdMatchedSkills" class="pill-list"></div>
+              </div>
+              <div class="skill-group">
+                <h4>Missing Skills &amp; Keywords</h4>
+                <div id="jdMissingSkills" class="pill-list"></div>
+              </div>
+              <div class="skill-group">
+                <h4>Recommended Improvements</h4>
+                <ul id="jdRecommendations" class="styled-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IMPROVEMENTS VIEW ==================== -->
+    <section id="view-improvements" class="view">
+      <div class="container workspace-container">
+        <div class="card">
+          <h3>AI Bullet Point Rewrites</h3>
+          <p class="muted">Stronger phrasing grounded strictly in your resume. Placeholders like <code>[X%]</code> indicate where you can add real metrics.</p>
+          <div id="bulletRewritesList" class="rewrites-list"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>Project Description Suggestions</h3>
+            <ul id="projectSuggestionsList" class="styled-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Grammar &amp; Clarity Improvements</h3>
+            <ul id="grammarTipsList" class="styled-list"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recommended Skills to Learn Next</h3>
+          <p class="muted">Suggested growth areas based on your current profile and industry demand:</p>
+          <div id="recommendedSkillsList" class="pill-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AI CHAT ASSISTANT VIEW ==================== -->
+    <section id="view-chat" class="view">
+      <div class="container workspace-container">
+        <div class="card chat-card">
+          <div class="card-title-row">
+            <div>
+              <h3>SmartResume AI Career Assistant</h3>
+              <p class="muted">Ask questions about your resume, ATS optimization, or career next steps.</p>
+            </div>
+            <button id="clearChatBtn" class="btn btn-outline btn-sm">Clear Chat</button>
+          </div>
+
+          <div class="chat-prompts">
+            <button class="chip-btn" data-prompt="How can I improve my estimated ATS compatibility score?">Improve ATS Score</button>
+            <button class="chip-btn" data-prompt="What are the strongest parts of my resume and what is missing?">Strengths &amp; Gaps</button>
+            <button class="chip-btn" data-prompt="How can I make my project descriptions more impactful without exaggerating?">Strengthen Projects</button>
+            <button class="chip-btn" data-prompt="What roles am I best suited for based on my current skills?">Career Fit</button>
+          </div>
+
+          <div id="chatMessages" class="chat-messages"></div>
+
+          <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask anything about your resume or ATS optimization..." required />
+            <button type="submit" id="chatSendBtn" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SAVED HISTORY VIEW ==================== -->
+    <section id="view-history" class="view">
+      <div class="container workspace-container">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Saved Resumes &amp; Analyses</h3>
+            <button class="btn btn-primary btn-sm" data-view-jump="landing">+ Upload New Resume</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeSettingsBackdrop"></div>
+    <div class="modal-card card">
+      <div class="card-title-row">
+        <h3>Gemini AI Settings</h3>
+        <button id="closeSettingsBtn" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <p class="muted">
+        Configure your Google Gemini API key for deep AI analysis, job matching, and conversational coaching.
+        Without a key, SmartResume AI uses its built-in local heuristic engine.
+      </p>
+      <form id="settingsForm" class="form-stack">
+        <div class="form-group">
+          <label for="geminiApiKeyInput">Gemini API Key</label>
+          <input type="password" id="geminiApiKeyInput" placeholder="AIza..." required />
+        </div>
+        <div class="form-group">
+          <label for="geminiModelInput">Gemini Model</label>
+          <input type="text" id="geminiModelInput" value="gemini-2.5-flash" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save &amp; Activate</button>
+        <div id="settingsFeedback" class="muted"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Senior Backend Python Engineer — CloudScale AI
+
+About the Role:
+We are seeking a Backend Python Engineer to architect scalable REST APIs, AI-powered document workflows, and reliable cloud services.
+
+Required Qualifications:
+- 3+ years of software engineering experience with Python
+- Strong experience with FastAPI, Django, or Flask
+- Proficiency in SQL, PostgreSQL, and relational data modeling
+- Hands-on experience with Docker, Git, and CI/CD pipelines
+- Experience writing automated tests with pytest
+- Strong communication and cross-functional collaboration skills
+
+Preferred Qualifications:
+- Experience with Kubernetes, AWS or GCP, and Redis
+- Familiarity with LLM integrations (e.g., Gemini API) and NLP pipelines
+- Experience with Agile/Scrum development

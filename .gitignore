@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Database
+.env
+*.db
+*.sqlite3
+
+# Uploads / Temp
+uploads/
+.pytest_cache/
