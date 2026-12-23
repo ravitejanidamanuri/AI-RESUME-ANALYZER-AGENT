@@ -1,4 +1,4 @@
-# SmartResume AI – Resume Analyzer Agent
+# AI – Resume Analyzer Agent
 
 **SmartResume AI** is a full-stack, AI-powered SaaS web application that parses PDF and DOCX resumes, evaluates candidate skills and sections using Google's Gemini API, estimates ATS compatibility, matches resumes against job descriptions, suggests truthful improvements, and provides an interactive career chat assistant.
 
